@@ -1,0 +1,237 @@
+body:has(.play) {
+  padding-bottom: 0;
+}
+body:has(.play) header .wrap {
+  padding-block: 10px;
+}
+body:has(.play) nav {
+  padding-block: 10px;
+}
+.play {
+  font-size: 16px;
+  background: #0c1029;
+}
+.play:fullscreen {
+  overflow: auto;
+  padding: 2vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+.play-heading,
+.session {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.play-heading {
+  margin: 8px 0 16px;
+}
+.play h1 {
+  font-size: 38px;
+  margin-right: auto;
+}
+.session {
+  font-variant-numeric: tabular-nums;
+  gap: 6px;
+  color: #bec8ed;
+}
+.session span {
+  font-size: 22px;
+  color: #ffe255;
+}
+.session span + span {
+  margin-left: 14px;
+  color: #43eed6;
+}
+.studio {
+  display: grid;
+  grid-template-columns: 1fr 266px;
+  gap: 18px;
+  align-items: center;
+}
+.play aside,
+.play dialog {
+  color: white;
+  background: #191f43;
+  border: 1px solid #383f68;
+  border-radius: 24px;
+  padding: 18px;
+}
+.play aside {
+  display: grid;
+  gap: 10px;
+  font-size: 15px;
+}
+.play aside p {
+  color: #ccd3ef;
+}
+.play aside .ready,
+.play aside a {
+  color: #58eedb;
+}
+.play aside a {
+  text-decoration: underline;
+  padding: 10px 0;
+}
+.play button:not(.pad),
+.play select,
+.play dialog input {
+  background: #333b71;
+  border-radius: 13px;
+  padding: 10px 14px;
+  min-height: 44px;
+}
+.play aside button {
+  flex: auto;
+}
+.play button:disabled {
+  opacity: 0.6;
+}
+.play button.start,
+.play button[aria-pressed="true"] {
+  background: #ffe255;
+  color: #171433;
+}
+.play button:hover {
+  filter: brightness(1.09);
+}
+.play select,
+.play input[type="range"] {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  accent-color: #53efda;
+  min-height: 32px;
+}
+.play dialog::backdrop {
+  background: #05071bca;
+}
+.key-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(172px, 1fr));
+  gap: 10px 22px;
+  margin-block: 16px;
+}
+.key-grid label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.key-grid input {
+  width: 48px;
+  text-align: center;
+}
+.stage {
+  position: relative;
+  aspect-ratio: 800/460;
+  width: 100%;
+  container-type: inline-size;
+  background:
+    radial-gradient(#ffffff12 1px, transparent 2px) 0 0/18px 18px,
+    radial-gradient(ellipse, #433679, #1a1d45 78%);
+  border-radius: 32px;
+  box-shadow: inset 0 0 0 2px #ffffff0d;
+}
+.pad {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  color: #10132e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 3px;
+  font-size: clamp(12px, 2cqw, 22px);
+  line-height: 1.05;
+  background:
+    radial-gradient(
+      circle,
+      transparent 58%,
+      #14183870 59% 61%,
+      transparent 62% 66%,
+      #15173088 67%
+    ),
+    linear-gradient(155deg, #ffffff88, transparent 55%), var(--pad);
+  box-shadow:
+    0 0.65cqw #090d28,
+    0 1cqw 1.4cqw #06082299,
+    inset 0 3px #ffffffad;
+}
+.pad span {
+  max-width: 76%;
+  text-wrap: balance;
+}
+.pad.cymbal,
+.pad.bell {
+  background:
+    repeating-radial-gradient(circle, transparent 0 4px, #18173318 5px 6px),
+    conic-gradient(#fff8, transparent, #0001, #fff8, transparent, #fff8),
+    var(--pad);
+}
+.pad.pedal,
+.pad.rim {
+  border-radius: 35%;
+  font-size: clamp(12px, 1.8cqw, 20px);
+}
+.pad kbd {
+  background: #121633;
+  color: white;
+  padding: 3px 7px;
+  border-radius: 6px;
+  font: bold 14px monospace;
+}
+.pad.lit {
+  outline: solid calc(2px + 7px * var(--strength)) white;
+  outline-offset: 1px;
+  animation: strike 180ms ease-out;
+}
+@keyframes strike {
+  from {
+    scale: calc(0.97 - 0.09 * var(--strength));
+    filter: brightness(calc(1.08 + 0.42 * var(--strength)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pad.lit {
+    animation: none;
+  }
+}
+@media (max-width: 960px) {
+  .studio {
+    grid-template-columns: 1fr;
+  }
+  .play aside {
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    align-items: center;
+  }
+}
+@media (max-width: 620px) {
+  .play-heading {
+    gap: 8px;
+  }
+  .play h1 {
+    font-size: 26px;
+  }
+  .session span {
+    font-size: 16px;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 8px;
+    aspect-ratio: auto;
+  }
+  .stage .pad {
+    position: static;
+    translate: none;
+    width: 100% !important;
+    font-size: 13px;
+  }
+}

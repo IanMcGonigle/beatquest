@@ -104,3 +104,42 @@ test("choose a sound kit and keep it after reload", async ({ page }) => {
     page.getByRole("button", { name: "Preview kick in Space Kit" }),
   ).toBeEnabled();
 });
+
+test("Free Play strikes, remapping and sound controls", async ({
+  page,
+}, info) => {
+  await page.goto("/free-play");
+  await expect(page.getByText(/MIDI disconnected/)).toBeVisible();
+  await expect(page.locator(".pad")).toHaveCount(12);
+  if (info.project.name === "Chromebook") {
+    await expect(page.locator(".studio")).toBeInViewport({ ratio: 1 });
+  }
+  await page.getByText("Enable audio").click();
+  await page.getByText("Audio ready").waitFor();
+  await page.keyboard.down("f");
+  await page.keyboard.down("f");
+  await page.keyboard.up("f");
+  await page.getByRole("button", { name: "Kick", exact: true }).click();
+  const session = page.locator(".session");
+  await expect(session).toContainText("2 hits");
+  await page.getByText("Change keys").click();
+  await page.getByRole("textbox", { name: "Snare", exact: true }).press("b");
+  await expect(session).toContainText("2 hits");
+  await page.getByText("Save keys").click();
+  await page.getByText("Show keys").click();
+  await expect(
+    page.getByRole("button", { name: "Snare", exact: true }),
+  ).toContainText("B");
+  await page.keyboard.press("f");
+  await page.keyboard.press("b");
+  await expect(session).toContainText("3 hits");
+  await page.getByLabel("Sound kit").selectOption("space");
+  await expect(page.getByLabel("Sound kit")).toHaveValue("space");
+  await page.getByRole("slider").press("Home");
+  await expect(page.getByText("Volume is zero")).toBeVisible();
+  await page.getByRole("button", { name: "Mute", exact: true }).click();
+  await expect(page.getByText("Audio muted")).toBeVisible();
+  await page.reload();
+  await page.keyboard.press("b");
+  await expect(session).toContainText("1 hit");
+});

@@ -13,3 +13,27 @@ export interface InstrumentInput<
 > {
   subscribe(listener: (event: E) => void): () => void;
 }
+
+export function subscribers<T>() {
+  const listeners = new Set<(value: T) => void>();
+  return {
+    subscribe(listener: (value: T) => void) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+    emit(value: T) {
+      for (const listener of listeners) {
+        try {
+          listener(value);
+        } catch (error) {
+          console.error("Input subscriber failed", error);
+        }
+      }
+    },
+    clear() {
+      listeners.clear();
+    },
+  };
+}

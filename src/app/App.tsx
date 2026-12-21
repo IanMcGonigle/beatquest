@@ -1,3 +1,5 @@
+import { subscribers } from "../input/events";
+import type { Hit } from "../input/hits";
 import { useKit } from "./kit";
 import { appUrl, routePath } from "../ui/paths";
 import {
@@ -46,17 +48,20 @@ export function App() {
   }, [audio, masterVolume, muted, velocityCurve]);
   const state = useSyncExternalStore(midi.watch, midi.snapshot);
   const kit = useKit(midi, state.selected?.id ?? null);
+  const [hits] = useState(() => subscribers<Hit>());
+  useEffect(
+    () =>
+      hits.subscribe(({ instrument, velocity, timestamp }) => {
+        audio.play({ instrument: sounds[instrument], velocity, timestamp });
+      }),
+    [audio, hits],
+  );
   useEffect(
     () =>
       kit.subscribe((event) => {
-        if (event.type === "note-on" && event.velocity > 0)
-          audio.play({
-            instrument: sounds[event.instrument],
-            velocity: event.velocity,
-            timestamp: event.timestamp,
-          });
+        if (event.type === "note-on" && event.velocity > 0) hits.emit(event);
       }),
-    [kit, audio],
+    [kit, hits],
   );
   const [path, setPath] = useState(currentPath);
   useEffect(() => {
@@ -140,7 +145,7 @@ export function App() {
           )}
         </nav>
         <main>
-          <Page kit={kit} midi={midi} state={state} audio={audio} />
+          <Page hits={hits} kit={kit} midi={midi} state={state} audio={audio} />
         </main>
       </div>
     </div>
