@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import { AudioEngine } from "./engine";
-import { mapInput } from "../drums/mapping";
 function setup() {
   const sources: {
     buffer: AudioBuffer | null;
@@ -107,27 +106,5 @@ describe("audio engine", () => {
     expect(audio.snapshot().error).toContain("sample");
     await audio.activate();
     expect(audio.snapshot().state).toBe("running");
-  });
-  it("maps MIDI note on events to logical drums", () => {
-    expect(
-      mapInput({
-        source: "midi",
-        deviceId: "kit",
-        timestamp: 1,
-        type: "note-on",
-        control: 46,
-        value: 85,
-      }),
-    ).toEqual({ instrument: "open-hat", velocity: 85, timestamp: 1 });
-    expect(
-      mapInput({
-        source: "midi",
-        deviceId: "kit",
-        timestamp: 1,
-        type: "note-off",
-        control: 46,
-        value: 0,
-      }),
-    ).toBeNull();
   });
 });

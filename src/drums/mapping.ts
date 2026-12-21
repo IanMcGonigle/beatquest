@@ -1,49 +1,50 @@
-import type { InstrumentInputEvent } from "../input/events";
+import type { MidiControlChange, MidiEvent, MidiNote } from "../midi/messages";
+import { pads, type Instrument } from "./pads";
 
-export type Drum =
-  | "kick"
-  | "snare"
-  | "closed-hat"
-  | "open-hat"
-  | "high-tom"
-  | "mid-tom"
-  | "floor-tom"
-  | "crash"
-  | "ride";
-export interface InstrumentEvent {
-  instrument: Drum;
-  velocity: number;
-  timestamp: number;
+export type Assignments = Record<Instrument, readonly number[]>;
+export interface DrumConfig {
+  readonly version: 1;
+  readonly notes: Assignments;
 }
-const notes: Record<number, Drum> = {
-  35: "kick",
-  36: "kick",
-  38: "snare",
-  40: "snare",
-  42: "closed-hat",
-  44: "closed-hat",
-  46: "open-hat",
-  48: "high-tom",
-  50: "high-tom",
-  45: "mid-tom",
-  47: "mid-tom",
-  41: "floor-tom",
-  43: "floor-tom",
-  49: "crash",
-  57: "crash",
-  51: "ride",
-  59: "ride",
-};
-export function mapInput(event: InstrumentInputEvent): InstrumentEvent | null {
-  if (
-    event.source !== "midi" ||
-    event.type !== "note-on" ||
-    typeof event.control !== "number" ||
-    event.value <= 0
-  )
-    return null;
-  const instrument = notes[event.control];
-  return instrument
-    ? { instrument, velocity: event.value, timestamp: event.timestamp }
-    : null;
+export type DrumEvent =
+  (MidiNote & { readonly instrument: Instrument }) | MidiControlChange;
+
+export function byInstrument<T>(get: (pad: (typeof pads)[number]) => T) {
+  return Object.fromEntries(pads.map((pad) => [pad.id, get(pad)])) as Record<
+    Instrument,
+    T
+  >;
+}
+export function defaults(): DrumConfig {
+  return { version: 1, notes: byInstrument((pad) => [...pad.notes]) };
+}
+export function createMapper(config: DrumConfig) {
+  if (config?.version !== 1 || !config.notes)
+    throw new Error("Unknown kit format.");
+  const index = new Map<number, (typeof pads)[number]>();
+  for (const pad of pads) {
+    const notes = config.notes[pad.id];
+    if (!Array.isArray(notes)) throw new Error("Incomplete kit.");
+    for (const note of notes) {
+      if (!Number.isInteger(note) || note < 0 || note > 127)
+        throw new Error(pad.name + " needs whole numbers from 0 to 127.");
+      const owner = index.get(note);
+      if (owner)
+        throw new Error(
+          "Note " +
+            note +
+            " is already on " +
+            owner.name +
+            ". Remove the repeat on " +
+            pad.name +
+            ".",
+        );
+      index.set(note, pad);
+    }
+  }
+  return (event: MidiEvent): DrumEvent | null => {
+    if (event.type === "control-change") return event;
+    const pad = index.get(event.note);
+    return pad ? { ...event, instrument: pad.id } : null;
+  };
 }

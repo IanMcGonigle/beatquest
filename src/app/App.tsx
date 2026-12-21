@@ -1,3 +1,4 @@
+import { useKit } from "./kit";
 import { appUrl, routePath } from "../ui/paths";
 import {
   useEffect,
@@ -6,7 +7,7 @@ import {
   type MouseEvent,
 } from "react";
 import { AudioEngine } from "../audio/engine";
-import { mapInput } from "../drums/mapping";
+import { sounds } from "../drums/sounds";
 import { usePreferences } from "../persistence/preferences";
 import { MidiEngine } from "../midi/engine";
 import { Icon } from "../ui/Icon";
@@ -36,15 +37,20 @@ export function App() {
     audio.setMuted(muted);
     audio.setVelocityCurve(velocityCurve);
   }, [audio, masterVolume, muted, velocityCurve]);
+  const state = useSyncExternalStore(midi.watch, midi.snapshot);
+  const kit = useKit(midi, state.selected?.id ?? null);
   useEffect(
     () =>
-      midi.subscribe((input) => {
-        const event = mapInput(input);
-        if (event) audio.play(event);
+      kit.subscribe((event) => {
+        if (event.type === "note-on" && event.velocity > 0)
+          audio.play({
+            instrument: sounds[event.instrument],
+            velocity: event.velocity,
+            timestamp: event.timestamp,
+          });
       }),
-    [midi, audio],
+    [kit, audio],
   );
-  const state = useSyncExternalStore(midi.watch, midi.snapshot);
   const [path, setPath] = useState(currentPath);
   useEffect(() => {
     const back = () => setPath(currentPath());
@@ -127,7 +133,7 @@ export function App() {
           )}
         </nav>
         <main>
-          <Page midi={midi} state={state} audio={audio} />
+          <Page kit={kit} midi={midi} state={state} audio={audio} />
         </main>
       </div>
     </div>

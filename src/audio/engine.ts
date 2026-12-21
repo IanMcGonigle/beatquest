@@ -1,4 +1,4 @@
-import type { Drum, InstrumentEvent } from "../drums/mapping";
+import type { Drum, InstrumentEvent } from "../drums/sounds";
 
 export type VelocityCurve = "soft" | "linear" | "hard";
 export interface AudioSnapshot {

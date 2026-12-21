@@ -24,7 +24,7 @@ test("explore the silent kit and save a display preference", async ({
     ),
   ).toBe(true);
   await page.getByText("Start Free Play").click();
-  await expect(page.getByText("Snare")).toBeVisible();
+  await expect(page.getByText("Snare", { exact: true })).toBeVisible();
   await page.getByText("Settings").click();
   await page
     .getByRole("checkbox", { name: "Show drum names in Free Play" })
@@ -34,7 +34,9 @@ test("explore the silent kit and save a display preference", async ({
     page.getByRole("checkbox", { name: "Show drum names in Free Play" }),
   ).not.toBeChecked();
   await page.goto("/free-play");
-  await expect(page.getByRole("button", { name: "Snare" })).toHaveText("7");
+  await expect(
+    page.getByRole("button", { name: "Snare", exact: true }),
+  ).toHaveText("7");
   await expect(page.getByRole("status")).toContainText("Audio off");
 });
 
@@ -63,7 +65,7 @@ test("enable audio and adjust its settings", async ({ page }) => {
   await page.goto("/free-play");
   await page.getByRole("button", { name: "Enable audio" }).click();
   await expect(page.getByRole("status")).toContainText("Audio running");
-  await page.getByRole("button", { name: "Snare" }).click();
+  await page.getByRole("button", { name: "Snare", exact: true }).click();
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByLabel("Mute audio").check();
   await page.getByLabel("Velocity sensitivity").selectOption("hard");
@@ -71,4 +73,15 @@ test("enable audio and adjust its settings", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("Mute audio")).toBeChecked();
   await expect(page.getByLabel("Velocity sensitivity")).toHaveValue("hard");
+});
+
+test("edit a default kit and reload the saved notes", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByText("Edit notes").click();
+  await page.getByLabel("Kick", { exact: true }).fill("70, 71");
+  await page.getByText("Save notes").click();
+  await page.getByText("Kit saved!", { exact: false }).waitFor();
+  await page.reload();
+  await page.getByText("Edit notes").click();
+  await expect(page.getByLabel("Kick", { exact: true })).toHaveValue("70, 71");
 });

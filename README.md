@@ -2,7 +2,7 @@
 
 A browser drum playground for an eight-year-old with a Chromebook and an electronic MIDI kit. The goal is to grow from exploring sounds to following rhythms and playing along with songs.
 
-This first Phase 1 milestone includes Home, a silent Free Play pad preview, and Settings. Changing “Show drum names” switches pads between names and numbers on this browser. The kit indicator follows the selected MIDI input. Audio remains off. The app runs locally without a backend or account.
+Beat Quest includes Home, Free Play and Settings. Changing “Show drum names” switches pads between names and numbers on this browser. The kit indicator follows the selected MIDI input. Select “Enable audio” to hear the synthesized kit. The app runs locally without a backend or account.
 
 ## Try MIDI on the Chromebook
 
@@ -12,7 +12,19 @@ This first Phase 1 milestone includes Home, a silent Free Play pad preview, and 
 4. Switch screens and back. Check that the header stays connected. Unplug the kit, verify disconnection, then reconnect and verify messages resume once per hit. If the browser assigns a new ID, select the new input.
 5. Refresh to start a new session. Confirm no automatic access request. Also check the denied-permission flow with site permissions reset.
 
-Settings shows the newest 50 supported messages received while that screen is open. No MIDI data is saved. Incoming notes do not trigger sounds or light up pads yet.
+Settings shows the newest 50 supported messages received while that screen is open. Live messages stay in memory. Free Play lights mapped pads even when audio is off.
+
+## Match your drums
+
+1. In Settings, enable MIDI and select your kit. Choose **Set up my kit**.
+2. Hit the highlighted part once. Confirm the note, or choose **Try again**. Snare and kick are required. Skip anything else your kit lacks. If a hit produces several notes, play more gently or use the manual editor.
+3. Try closed hi-hat, open hi-hat and the pedal separately. If the pedal only sends control changes or two articulations share a note, skip the unresolved step. The app does not guess how to interpret pedal values.
+4. Tap any instrument in the review to redo it. **Save my kit** replaces the selected input’s map with confirmed notes. Skipped parts are blank. Cancel to keep the old map.
+5. Open Free Play and check that each hit lights the right pad. Reload, enable MIDI and select the same device to check that the mapping returns.
+
+**Edit notes** accepts comma-separated notes such as 38, 40 for snare. Clear a field to disable it. Remove a note from its previous instrument before reassigning it. **Use General MIDI** fills the editor with defaults for review before saving.
+
+Maps live in this browser on this site. With no input selected, the editor changes the fallback for kits without a saved map. A selected kit uses its own saved map first. Switching inputs or leaving Settings discards unfinished edits.
 
 ## Development
 
@@ -29,8 +41,6 @@ Use Node 22.14 or a newer 22.x release and npm.
 Netlify reads [netlify.toml](netlify.toml) from the repository root. After deploying, refresh /free-play and /settings directly to verify the SPA rewrite.
 
 See the [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md) and [contributor guidance](AGENTS.md).
-
-# beatquest
 
 ## GitHub Pages
 

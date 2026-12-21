@@ -1,3 +1,7 @@
+import { vi } from "vitest";
+import { AudioEngine } from "../audio/engine";
+import { defaults } from "../drums/mapping";
+import { saveKit } from "../persistence/kits";
 import { afterEach, expect, it } from "vitest";
 import {
   act,
@@ -96,6 +100,45 @@ it("explains blocked access and lets the user retry", async () => {
     await screen.findByRole("combobox", { name: /Available MIDI inputs/ });
     expect(screen.queryByRole("alert")).toBeNull();
   } finally {
+    Reflect.deleteProperty(navigator, "requestMIDIAccess");
+  }
+});
+
+it("plays only mapped hits using the selected kit's saved notes", async () => {
+  const access = new MockAccess();
+  const input = new MockInput("custom", "Custom");
+  access.connect(input);
+  const config = defaults();
+  config.notes.openHat = [70];
+  saveKit("custom", config);
+  const play = vi.spyOn(AudioEngine.prototype, "play").mockReturnValue(false);
+  Object.defineProperty(navigator, "requestMIDIAccess", {
+    configurable: true,
+    value: access.request,
+  });
+  try {
+    history.replaceState(null, "", "/settings");
+    render(<App />);
+    fireEvent.click(screen.getByText("Enable MIDI"));
+    fireEvent.change(
+      await screen.findByRole("combobox", { name: /Available MIDI inputs/ }),
+      { target: { value: "custom" } },
+    );
+    await screen.findByText("Kit connected");
+    act(() => {
+      input.send([0x99, 46, 85]);
+      input.send([0x99, 70, 85], 1);
+      input.send([0x89, 70, 0]);
+      input.send([0xb9, 4, 87]);
+    });
+    expect(play).toHaveBeenCalledExactlyOnceWith({
+      instrument: "open-hat",
+      velocity: 85,
+      timestamp: 1,
+    });
+  } finally {
+    play.mockRestore();
+    localStorage.removeItem('beat-quest-kit:"custom"');
     Reflect.deleteProperty(navigator, "requestMIDIAccess");
   }
 });
