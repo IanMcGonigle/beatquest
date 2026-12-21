@@ -29,7 +29,9 @@ it.each(["/", "/free-play", "/settings"])(
 it("saves the label choice and applies it to the silent pads", () => {
   history.replaceState(null, "", "/settings");
   const settings = render(<App />);
-  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(
+    screen.getByRole("checkbox", { name: "Show drum names in Free Play" }),
+  );
   expect(
     JSON.parse(localStorage.getItem("beat-quest-preferences")!).state.labels,
   ).toBe(false);
@@ -52,9 +54,12 @@ it("shows live diagnostics, limits history and keeps the port across navigation"
     render(<App />);
     expect(access.request).not.toHaveBeenCalled();
     fireEvent.click(screen.getByText("Enable MIDI"));
-    fireEvent.change(await screen.findByRole("combobox"), {
-      target: { value: "usb" },
-    });
+    fireEvent.change(
+      await screen.findByRole("combobox", { name: /Available MIDI inputs/ }),
+      {
+        target: { value: "usb" },
+      },
+    );
     await screen.findByText("Kit connected");
     act(() => {
       for (let i = 0; i < 51; i++) kit.send([0x99, 38, 100], i);
@@ -88,7 +93,7 @@ it("explains blocked access and lets the user retry", async () => {
     fireEvent.click(screen.getByText("Enable MIDI"));
     expect((await screen.findByRole("alert")).textContent).toContain("blocked");
     fireEvent.click(screen.getByText("Enable MIDI"));
-    await screen.findByRole("combobox");
+    await screen.findByRole("combobox", { name: /Available MIDI inputs/ });
     expect(screen.queryByRole("alert")).toBeNull();
   } finally {
     Reflect.deleteProperty(navigator, "requestMIDIAccess");

@@ -1,6 +1,8 @@
+import { AudioSettings } from "./AudioSettings";
+import type { AudioEngine } from "../../audio/engine";
 import { usePreferences } from "../../persistence/preferences";
 import { MidiDiagnostics, type MidiProps } from "./MidiDiagnostics";
-export function Settings(props: MidiProps) {
+export function Settings(props: MidiProps & { audio: AudioEngine }) {
   const { labels, toggle } = usePreferences();
   return (
     <>
@@ -14,6 +16,7 @@ export function Settings(props: MidiProps) {
         />
         Show drum names in Free Play
       </label>
+      <AudioSettings audio={props.audio} />
       <MidiDiagnostics {...props} />
     </>
   );

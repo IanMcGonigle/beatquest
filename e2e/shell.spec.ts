@@ -26,9 +26,13 @@ test("explore the silent kit and save a display preference", async ({
   await page.getByText("Start Free Play").click();
   await expect(page.getByText("Snare")).toBeVisible();
   await page.getByText("Settings").click();
-  await page.getByRole("checkbox").uncheck();
+  await page
+    .getByRole("checkbox", { name: "Show drum names in Free Play" })
+    .uncheck();
   await page.reload();
-  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: "Show drum names in Free Play" }),
+  ).not.toBeChecked();
   await page.goto("/free-play");
   await expect(page.getByRole("button", { name: "Snare" })).toHaveText("7");
   await expect(page.getByRole("status")).toContainText("Audio off");
@@ -53,4 +57,18 @@ test("MIDI permission is opt-in and denial leaves navigation usable", async ({
   await page.getByRole("link", { name: "Home", exact: true }).click();
   await page.goBack();
   await expect(page.getByRole("alert")).toContainText("blocked");
+});
+
+test("enable audio and adjust its settings", async ({ page }) => {
+  await page.goto("/free-play");
+  await page.getByRole("button", { name: "Enable audio" }).click();
+  await expect(page.getByRole("status")).toContainText("Audio running");
+  await page.getByRole("button", { name: "Snare" }).click();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await page.getByLabel("Mute audio").check();
+  await page.getByLabel("Velocity sensitivity").selectOption("hard");
+  await page.getByRole("button", { name: "Preview snare" }).click();
+  await page.reload();
+  await expect(page.getByLabel("Mute audio")).toBeChecked();
+  await expect(page.getByLabel("Velocity sensitivity")).toHaveValue("hard");
 });

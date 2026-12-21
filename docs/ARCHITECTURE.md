@@ -11,7 +11,7 @@ The React entry point mounts the shared shell. The app handles internal links wi
 | drums                              | Plain data for pads and future kit definitions                          |
 | persistence                        | Zustand preferences stored in localStorage under beat-quest-preferences |
 | midi                               | Standalone Web MIDI adapter and message parser                          |
-| audio                              | Future standalone playback adapter                                      |
+| audio                              | Standalone Web Audio playback engine                                    |
 
 ## Input flow
 
@@ -19,8 +19,8 @@ src/input/events.ts defines InstrumentInput and InstrumentInputEvent for source-
 
 App owns one MidiEngine per mount and injects the native access function. useSyncExternalStore tracks connection state. Settings subscribes separately to messages and discards its bounded log on unmount. See [MIDI lifecycle](../src/midi/README.md).
 
-## Planned playback
+## Playback
 
-Application code will resolve notes against a kit definition, call playback and notify visual feedback and gameplay consumers. The sound path should run independently of React renders. Engines must expose explicit setup and disposal and accept browser dependencies that tests can replace. Neither engine may import React, Zustand or the other engine.
+Application code maps MIDI notes to logical instrument events and sends them to the audio engine without a React render. Free Play previews use the same logical instruments. The sound path should run independently of React renders. Engines must expose explicit setup and disposal and accept browser dependencies that tests can replace. Neither engine may import React, Zustand or the other engine.
 
-For now only CSS handles pad presses. No audio contexts or note mappings exist.
+The General MIDI note mapping is a starting point; individual kits may need configurable mappings in a future milestone. Audio is activated explicitly and uses locally synthesized fallback buffers. See [audio engine](../src/audio/README.md).

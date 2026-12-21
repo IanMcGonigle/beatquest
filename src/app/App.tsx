@@ -5,6 +5,9 @@ import {
   useSyncExternalStore,
   type MouseEvent,
 } from "react";
+import { AudioEngine } from "../audio/engine";
+import { mapInput } from "../drums/mapping";
+import { usePreferences } from "../persistence/preferences";
 import { MidiEngine } from "../midi/engine";
 import { Icon } from "../ui/Icon";
 import { Home } from "../features/home/Home";
@@ -25,6 +28,22 @@ export function App() {
   const [midi] = useState(
     () => new MidiEngine(navigator.requestMIDIAccess?.bind(navigator)),
   );
+  const [audio] = useState(() => new AudioEngine());
+  const audioState = useSyncExternalStore(audio.watch, audio.snapshot);
+  const { masterVolume, muted, velocityCurve } = usePreferences();
+  useEffect(() => {
+    audio.setMasterVolume(masterVolume);
+    audio.setMuted(muted);
+    audio.setVelocityCurve(velocityCurve);
+  }, [audio, masterVolume, muted, velocityCurve]);
+  useEffect(
+    () =>
+      midi.subscribe((input) => {
+        const event = mapInput(input);
+        if (event) audio.play(event);
+      }),
+    [midi, audio],
+  );
   const state = useSyncExternalStore(midi.watch, midi.snapshot);
   const [path, setPath] = useState(currentPath);
   useEffect(() => {
@@ -33,8 +52,9 @@ export function App() {
     return () => {
       window.removeEventListener("popstate", back);
       midi.dispose();
+      audio.dispose();
     };
-  }, [midi]);
+  }, [midi, audio]);
   function navigate(event: MouseEvent) {
     if (
       event.defaultPrevented ||
@@ -80,7 +100,7 @@ export function App() {
             </span>
             <span>
               <Icon name="mute" />
-              Audio off
+              Audio {audioState.state}
             </span>
           </div>
         </div>
@@ -107,7 +127,7 @@ export function App() {
           )}
         </nav>
         <main>
-          <Page midi={midi} state={state} />
+          <Page midi={midi} state={state} audio={audio} />
         </main>
       </div>
     </div>
