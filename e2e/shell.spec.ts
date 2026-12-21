@@ -69,7 +69,9 @@ test("enable audio and adjust its settings", async ({ page }) => {
   await page.getByRole("link", { name: "Settings", exact: true }).click();
   await page.getByLabel("Mute audio").check();
   await page.getByLabel("Velocity sensitivity").selectOption("hard");
-  await page.getByRole("button", { name: "Preview snare" }).click();
+  await page
+    .getByRole("button", { name: "Preview snare", exact: true })
+    .click();
   await page.reload();
   await expect(page.getByLabel("Mute audio")).toBeChecked();
   await expect(page.getByLabel("Velocity sensitivity")).toHaveValue("hard");
@@ -84,4 +86,21 @@ test("edit a default kit and reload the saved notes", async ({ page }) => {
   await page.reload();
   await page.getByText("Edit notes").click();
   await expect(page.getByLabel("Kick", { exact: true })).toHaveValue("70, 71");
+});
+
+test("choose a sound kit and keep it after reload", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Choose Space Kit" }).click();
+  await expect(
+    page.getByRole("button", { name: "Preview kick in Space Kit" }),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Preview kick in Space Kit" }).click();
+  await page.reload();
+  await expect(
+    page.getByRole("article").filter({ hasText: "Space Kit" }),
+  ).toContainText("Selected kit");
+  await page.getByRole("button", { name: "Enable audio" }).click();
+  await expect(
+    page.getByRole("button", { name: "Preview kick in Space Kit" }),
+  ).toBeEnabled();
 });

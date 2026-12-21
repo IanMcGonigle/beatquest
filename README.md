@@ -2,7 +2,7 @@
 
 A browser drum playground for an eight-year-old with a Chromebook and an electronic MIDI kit. The goal is to grow from exploring sounds to following rhythms and playing along with songs.
 
-Beat Quest includes Home, Free Play and Settings. Changing “Show drum names” switches pads between names and numbers on this browser. The kit indicator follows the selected MIDI input. Select “Enable audio” to hear the synthesized kit. The app runs locally without a backend or account.
+Beat Quest includes Home, Free Play and Settings. Changing “Show drum names” switches pads between names and numbers on this browser. The kit indicator follows the selected MIDI input. Select “Enable audio” to hear the synthesized kit. In Settings, choose Rock, Electronic or Space and preview each instrument; the selection is saved on this browser. Rock is a synthesized acoustic-style approximation, not a recording. All included sounds are generated locally without third-party samples. The app runs locally without a backend or account.
 
 ## Try MIDI on the Chromebook
 

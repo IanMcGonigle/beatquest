@@ -9,6 +9,8 @@ type AudioPreferences = {
 export const usePreferences = create<
   {
     labels: boolean;
+    selectedSoundKit: string;
+    setSoundKit: (id: string) => void;
     toggle: () => void;
     setAudio: (values: Partial<AudioPreferences>) => void;
   } & AudioPreferences
@@ -16,6 +18,8 @@ export const usePreferences = create<
   persist(
     (set) => ({
       labels: true,
+      selectedSoundKit: "rock",
+      setSoundKit: (selectedSoundKit) => set({ selectedSoundKit }),
       masterVolume: 0.8,
       muted: false,
       velocityCurve: "linear",

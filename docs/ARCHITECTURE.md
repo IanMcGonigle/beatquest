@@ -31,4 +31,4 @@ Settings listens to raw MIDI so even unknown notes can be learned. The wizard gr
 
 Application code maps MIDI notes to logical instrument events and sends them to the audio engine without a React render. Free Play previews use the same logical instruments. The sound path should run independently of React renders. Engines must expose explicit setup and disposal and accept browser dependencies that tests can replace. Neither engine may import React, Zustand or the other engine.
 
-Audio is activated explicitly and uses locally synthesized fallback buffers. See [audio engine](../src/audio/README.md).
+Audio is activated explicitly. Versioned sound kit manifests are independent of physical MIDI maps; the selected kit is persisted locally and loaded atomically. Included sounds are synthesized locally. See [audio engine](../src/audio/README.md).

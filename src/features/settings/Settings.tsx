@@ -1,3 +1,4 @@
+import { KitSelector } from "../kits/KitSelector";
 import { AudioSettings } from "./AudioSettings";
 import type { AudioEngine } from "../../audio/engine";
 import { KitSetup } from "../setup/KitSetup";
@@ -19,6 +20,7 @@ export function Settings(props: MidiProps & { kit: Kit; audio: AudioEngine }) {
         Show drum names in Free Play
       </label>
       <AudioSettings audio={props.audio} />
+      <KitSelector audio={props.audio} />
       <KitSetup
         key={JSON.stringify(props.state.selected?.id ?? null)}
         {...props}

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { kits, validateKit, selectLayer } from "../drums/kits";
 import { AudioEngine } from "./engine";
 function setup() {
   const sources: {
@@ -106,5 +107,51 @@ describe("audio engine", () => {
     expect(audio.snapshot().error).toContain("sample");
     await audio.activate();
     expect(audio.snapshot().state).toBe("running");
+  });
+  it("validates manifests and selects velocity layers", () => {
+    expect(kits.every(validateKit)).toBe(true);
+    expect(validateKit({ ...kits[0], version: 2 })).toBe(false);
+    const bad = structuredClone(kits[0]!);
+    bad.instruments.kick!.layers[0]!.max = 50;
+    expect(validateKit(bad)).toBe(false);
+    const kick = kits[0]!.instruments.kick!;
+    expect(selectLayer(kick, 63)?.max).toBe(63);
+    expect(selectLayer(kick, 64)?.min).toBe(64);
+  });
+  it("round robins within each velocity layer and switches kits", async () => {
+    const { audio, sources } = setup();
+    await audio.activate();
+    audio.preview("kick", 40);
+    audio.preview("kick", 40);
+    audio.preview("kick", 40);
+    audio.preview("kick", 100);
+    expect(sources[0]!.buffer).not.toBe(sources[1]!.buffer);
+    expect(sources[0]!.buffer).toBe(sources[2]!.buffer);
+    expect(sources[0]!.buffer).not.toBe(sources[3]!.buffer);
+    expect(await audio.loadKit(kits[1]!)).toBe(true);
+    audio.preview("kick", 40);
+    expect(sources[4]!.buffer).not.toBe(sources[0]!.buffer);
+    expect(audio.snapshot().kitId).toBe("electronic");
+  });
+  it("keeps the previous kit playable when a replacement asset fails", async () => {
+    const { audio, sources } = setup();
+    await audio.activate();
+    const bad = structuredClone(kits[1]!);
+    bad.instruments.kick!.layers[0]!.variations[0] = {
+      kind: "file",
+      path: "/missing.wav",
+    };
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValueOnce(new Error("offline"));
+    try {
+      expect(await audio.loadKit(bad)).toBe(false);
+      expect(audio.snapshot().kitId).toBe("rock");
+      expect(audio.snapshot().kitError).toContain("previous kit");
+      expect(audio.preview("kick")).toBe(true);
+      expect(sources).toHaveLength(1);
+    } finally {
+      fetchMock.mockRestore();
+    }
   });
 });

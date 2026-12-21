@@ -7,6 +7,7 @@ import {
   type MouseEvent,
 } from "react";
 import { AudioEngine } from "../audio/engine";
+import { kits } from "../drums/kits";
 import { sounds } from "../drums/sounds";
 import { usePreferences } from "../persistence/preferences";
 import { MidiEngine } from "../midi/engine";
@@ -31,7 +32,13 @@ export function App() {
   );
   const [audio] = useState(() => new AudioEngine());
   const audioState = useSyncExternalStore(audio.watch, audio.snapshot);
-  const { masterVolume, muted, velocityCurve } = usePreferences();
+  const { masterVolume, muted, velocityCurve, selectedSoundKit } =
+    usePreferences();
+  useEffect(() => {
+    void audio.loadKit(
+      kits.find((kit) => kit.id === selectedSoundKit) ?? kits[0]!,
+    );
+  }, [audio, selectedSoundKit]);
   useEffect(() => {
     audio.setMasterVolume(masterVolume);
     audio.setMuted(muted);
