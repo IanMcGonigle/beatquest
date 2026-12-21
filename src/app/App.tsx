@@ -1,3 +1,4 @@
+import { useKit } from "./kit";
 import { appUrl, routePath } from "../ui/paths";
 import {
   useEffect,
@@ -26,6 +27,7 @@ export function App() {
     () => new MidiEngine(navigator.requestMIDIAccess?.bind(navigator)),
   );
   const state = useSyncExternalStore(midi.watch, midi.snapshot);
+  const kit = useKit(midi, state.selected?.id ?? null);
   const [path, setPath] = useState(currentPath);
   useEffect(() => {
     const back = () => setPath(currentPath());
@@ -107,7 +109,7 @@ export function App() {
           )}
         </nav>
         <main>
-          <Page midi={midi} state={state} />
+          <Page kit={kit} midi={midi} state={state} />
         </main>
       </div>
     </div>

@@ -1,6 +1,8 @@
+import { KitSetup } from "../setup/KitSetup";
+import type { Kit } from "../../app/kit";
 import { usePreferences } from "../../persistence/preferences";
 import { MidiDiagnostics, type MidiProps } from "./MidiDiagnostics";
-export function Settings(props: MidiProps) {
+export function Settings(props: MidiProps & { kit: Kit }) {
   const { labels, toggle } = usePreferences();
   return (
     <>
@@ -14,6 +16,10 @@ export function Settings(props: MidiProps) {
         />
         Show drum names in Free Play
       </label>
+      <KitSetup
+        key={JSON.stringify(props.state.selected?.id ?? null)}
+        {...props}
+      />
       <MidiDiagnostics {...props} />
     </>
   );

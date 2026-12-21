@@ -2,16 +2,16 @@
 
 The React entry point mounts the shared shell. The app handles internal links with pushState and popstate to retain the active MIDI port. Direct visits load the same entry document. The shell selects a feature from the pathname and shows the same status indicators on every screen. Unknown paths display Home.
 
-| Path under src                     | Responsibility                                                          |
-| ---------------------------------- | ----------------------------------------------------------------------- |
-| app                                | Navigation, status display and MIDI lifecycle and engine wiring         |
-| ui                                 | Shared presentational elements                                          |
-| features/home, free-play, settings | Screen components and interaction                                       |
-| features/gameplay                  | Reserved for lesson timing, challenges and scoring                      |
-| drums                              | Plain data for pads and future kit definitions                          |
-| persistence                        | Zustand preferences stored in localStorage under beat-quest-preferences |
-| midi                               | Standalone Web MIDI adapter and message parser                          |
-| audio                              | Future standalone playback adapter                                      |
+| Path under src                     | Responsibility                                                   |
+| ---------------------------------- | ---------------------------------------------------------------- |
+| app                                | Navigation, status display and MIDI lifecycle and engine wiring  |
+| ui                                 | Shared presentational elements                                   |
+| features/home, free-play, settings | Screen components and interaction                                |
+| features/gameplay                  | Reserved for lesson timing, challenges and scoring               |
+| drums                              | Instrument registry, versioned kit schema and pure MIDI mapper   |
+| persistence                        | Zustand preferences and validated per-input maps in localStorage |
+| midi                               | Standalone Web MIDI adapter and message parser                   |
+| audio                              | Future standalone playback adapter                               |
 
 ## Input flow
 
@@ -19,8 +19,16 @@ src/input/events.ts defines InstrumentInput and InstrumentInputEvent for source-
 
 App owns one MidiEngine per mount and injects the native access function. useSyncExternalStore tracks connection state. Settings subscribes separately to messages and discards its bounded log on unmount. See [MIDI lifecycle](../src/midi/README.md).
 
+## Drum mapping
+
+The app binds the selected device to a version 1 DrumConfig. Its notes field holds an array of integers per instrument ID. Device profiles use the beat-quest-kit: prefix plus the JSON-encoded input ID. A null ID identifies the optional fallback. Missing profiles inherit that fallback or General MIDI. Invalid or unknown versions load General MIDI without overwriting stored data.
+
+src/drums/pads.ts owns IDs, names, colours, geometry, prompts, optional flags and initial notes. createMapper validates the entire map and indexes the notes once. The mapped subscription delivers note events with an instrument ID and unchanged MIDI metadata. Unknown notes are dropped. Control changes pass through unchanged. Free Play uses only positive note-on events for visual feedback.
+
+Settings listens to raw MIDI so even unknown notes can be learned. The wizard groups hits over 180 ms, ignores releases and control changes, collapses repeated identical notes and rejects multiple distinct notes. Losing the port pauses capture. Setup drafts remain local to the selected device screen until the player saves.
+
 ## Planned playback
 
-Application code will resolve notes against a kit definition, call playback and notify visual feedback and gameplay consumers. The sound path should run independently of React renders. Engines must expose explicit setup and disposal and accept browser dependencies that tests can replace. Neither engine may import React, Zustand or the other engine.
+Future playback and gameplay consumers can subscribe to the same mapped stream. The sound path should run independently of React renders. Engines must expose explicit setup and disposal and accept browser dependencies that tests can replace. Neither engine may import React, Zustand or the other engine.
 
-For now only CSS handles pad presses. No audio contexts or note mappings exist.
+Touch and keyboard presses on Free Play buttons provide visual feedback. There are no audio contexts.

@@ -54,3 +54,14 @@ test("MIDI permission is opt-in and denial leaves navigation usable", async ({
   await page.goBack();
   await expect(page.getByRole("alert")).toContainText("blocked");
 });
+
+test("edit a default kit and reload the saved notes", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByText("Edit notes").click();
+  await page.getByLabel("Kick", { exact: true }).fill("70, 71");
+  await page.getByText("Save notes").click();
+  await page.getByText("Kit saved!", { exact: false }).waitFor();
+  await page.reload();
+  await page.getByText("Edit notes").click();
+  await expect(page.getByLabel("Kick", { exact: true })).toHaveValue("70, 71");
+});
