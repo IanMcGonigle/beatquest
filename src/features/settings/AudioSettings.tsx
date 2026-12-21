@@ -1,9 +1,11 @@
+import { drumIds } from "../../drums/kits";
 import { useSyncExternalStore } from "react";
 import { AudioEngine, type VelocityCurve } from "../../audio/engine";
 import { usePreferences } from "../../persistence/preferences";
 export function AudioSettings({ audio }: { audio: AudioEngine }) {
   const state = useSyncExternalStore(audio.watch, audio.snapshot);
-  const { masterVolume, muted, velocityCurve, setAudio } = usePreferences();
+  const { volumes, masterVolume, muted, velocityCurve, setAudio } =
+    usePreferences();
   return (
     <section className="card mt-8">
       <div>
@@ -58,6 +60,26 @@ export function AudioSettings({ audio }: { audio: AudioEngine }) {
             : `${(state.outputLatency * 1000).toFixed(1)} ms`}
           . These are not measured end-to-end latency.
         </p>
+        <details>
+          <summary className="cursor-pointer py-3">Instrument volumes</summary>
+          {drumIds.map((d) => (
+            <label className="flex gap-3 py-2 flex-wrap" key={d}>
+              {d} volume · {Math.round(volumes[d] * 100)}%
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step=".01"
+                value={volumes[d]}
+                onChange={(e) =>
+                  setAudio({
+                    volumes: { ...volumes, [d]: e.target.valueAsNumber },
+                  })
+                }
+              />
+            </label>
+          ))}
+        </details>
         <button onClick={() => audio.preview("snare")}>Preview snare</button>
       </div>
     </section>

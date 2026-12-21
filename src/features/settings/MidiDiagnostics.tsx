@@ -1,3 +1,4 @@
+import { usePreferences } from "../../persistence/preferences";
 import { useEffect, useState } from "react";
 import type { MidiEngine, MidiState } from "../../midi/engine";
 import type { MidiEvent } from "../../midi/messages";
@@ -7,6 +8,7 @@ export interface MidiProps {
 }
 const limit = 50;
 export function MidiDiagnostics({ midi, state }: MidiProps) {
+  const { midiId, change } = usePreferences();
   const [messages, setMessages] = useState<MidiEvent[]>([]);
   useEffect(
     () =>
@@ -51,7 +53,14 @@ export function MidiDiagnostics({ midi, state }: MidiProps) {
             <button
               className="cta"
               disabled={permission === "requesting"}
-              onClick={() => void midi.enable()}
+              onClick={async () => {
+                await midi.enable();
+                if (
+                  midiId &&
+                  midi.snapshot().devices.some((device) => device.id === midiId)
+                )
+                  midi.select(midiId);
+              }}
             >
               {permission === "requesting"
                 ? "Waiting for permission…"
@@ -65,7 +74,11 @@ export function MidiDiagnostics({ midi, state }: MidiProps) {
               <select
                 className="block w-full mt-2 rounded-xl bg-[#0c1029] p-3"
                 value={selected?.id ?? ""}
-                onChange={(e) => midi.select(e.target.value || null)}
+                onChange={(e) => {
+                  const id = e.target.value || null;
+                  change({ midiId: id });
+                  midi.select(id);
+                }}
               >
                 <option value="">Choose an input</option>
                 {connection === "waiting" && selected && (

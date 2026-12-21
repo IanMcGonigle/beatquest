@@ -4,6 +4,14 @@ A browser drum playground for an eight-year-old with a Chromebook and an electro
 
 Beat Quest includes Home, Free Play and Settings. Changing “Show drum names” switches pads between names and numbers on this browser. The kit indicator follows the selected MIDI input. Select “Enable audio” to hear the synthesized kit. In Settings, choose Rock, Electronic or Space and preview each instrument; the selection is saved on this browser. Rock is a synthesized acoustic-style approximation, not a recording. All included sounds are generated locally without third-party samples. The app runs locally without a backend or account.
 
+## Free Play
+
+Choose **Enable audio**, then tap a drum or press **F** for snare and **J** for kick. Choose **Show keys** to see every shortcut. **Change keys** lets you assign a different letter or digit to each drum. Save to remember the keys in this browser. Held keys play once. Move focus out of form fields before playing.
+
+Choose Rock, Electronic or Space, adjust master volume or mute, and use **Full screen** where available. **Connect kit** opens Settings for MIDI access. You can play silently and without hardware. Stronger MIDI hits give a brighter, larger highlight. Reduced motion keeps the outline and removes the bounce.
+
+The timer starts on the first hit and includes pauses. Leaving Free Play or reloading resets the time and hit count.
+
 ## Try MIDI on the Chromebook
 
 1. Connect the powered kit via USB and open Beat Quest in Chrome over HTTPS or localhost.
@@ -28,7 +36,7 @@ Maps live in this browser on this site. With no input selected, the editor chang
 
 ## Development
 
-Use Node 22.14 or a newer 22.x release and npm.
+Use Node 22.14 or a newer 22.x release and npm. Node 24.21 also passed local validation. From the repository root run `npm ci`, then `npm run dev` and open the localhost URL printed by Vite. Production builds include offline support. Development mode leaves the service worker disabled.
 
 - `npm ci` installs the locked dependencies.
 - `npm run dev` starts Vite.
@@ -38,12 +46,30 @@ Use Node 22.14 or a newer 22.x release and npm.
 - `npm run format` writes Prettier changes. `npm run format:check` checks formatting.
 - `npm run build` checks types and bundles into `dist/`. Use `npm run preview` to serve it locally.
 
-Netlify reads [netlify.toml](netlify.toml) from the repository root. After deploying, refresh /free-play and /settings directly to verify the SPA rewrite.
+## Installation and backups
+
+Open the production site online in Chrome. Use the browser’s install option and test launching offline before relying on it. Select **Update Beat Quest and reload** when ready to leave the current session. Settings → Settings backup exports or replaces local preferences and MIDI maps. Keep exported files private because they contain browser device IDs. MIDI access still needs an explicit click after reload. The last input is selected if available.
+
+See the [Chromebook guide](docs/CHROMEBOOK.md) and [Phase 1 report](docs/PHASE-1-REPORT.md).
+
+## Netlify
+
+Use the repository root, Node 22.14, build command `npm run build` and publish directory `dist`. [netlify.toml](netlify.toml) defines the SPA rewrite and worker cache policy. No environment secrets or server functions are required. For a manual deploy, build for the root path immediately before uploading dist. Verify HTTPS, refresh /free-play and /settings directly, check that /sw.js serves JavaScript and repeat the offline checklist.
 
 See the [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md) and [contributor guidance](AGENTS.md).
 
 ## GitHub Pages
 
-Choose **GitHub Actions** under repository Settings → Pages → Build and deployment. Push to main or run the Pages workflow manually. The site URL is [Beat Quest](https://ianmcgonigle.github.io/beatquest/).
+The existing Pages workflow runs on pushes to main and on manual dispatch. A push can publish the site. To enable Pages intentionally, choose **GitHub Actions** under repository Settings → Pages → Build and deployment. The site URL is [Beat Quest](https://ianmcgonigle.github.io/beatquest/).
 
 Run `npm run build:pages` to build with the /beatquest/ prefix. The Pages build creates directory indexes for Free Play and Settings so direct visits work. Add new routes to scripts/pages.mjs. Netlify and local development keep the root base path.
+
+## Metronome and timing calibration
+
+In Settings, enable audio and check that the master and click volumes are audible. Choose 40–200 BPM and 1–12 beats per bar. Start the metronome to hear the higher first click and watch the beat numbers. Stop to change the tempo or meter.
+
+Choose **Start calibration**. Listen for two clicks, then hit one mapped drum in time with the next ten clicks. Without a kit, use **Tap with the click**. A tap measures a different input path. Keep the same input throughout a run.
+
+A positive median means your hits arrived late relative to the scheduled clicks. Typical variation shows how far hits tend to fall from that median. Anticipation, reaction time and device delays all contribute. This exercise cannot isolate hardware latency. Open **Timing diagnostics** for browser estimates and the adjusted median.
+
+Apply the suggestion or move the timing adjustment slider (±250 ms). This browser remembers the adjustment for timing comparisons. Live drum playback remains immediate. Recalibrate after changing devices or choose **Reset calibration** to return to zero.

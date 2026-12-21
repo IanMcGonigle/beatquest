@@ -235,3 +235,6 @@ body:has(.play) nav {
     font-size: 13px;
   }
 }
+.reduce-motion .pad.lit {
+  animation: none;
+}

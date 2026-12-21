@@ -7,3 +7,5 @@ createRoot(document.getElementById("root")!).render(
     <App />
   </StrictMode>,
 );
+import { registerOffline } from "./app/offline";
+if (import.meta.env.PROD) void registerOffline();

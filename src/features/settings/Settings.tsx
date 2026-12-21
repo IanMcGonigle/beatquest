@@ -1,3 +1,6 @@
+import { Backup } from "./Backup";
+import type { Hits } from "../../input/hits";
+import { TimingPanel } from "./TimingPanel";
 import { KitSelector } from "../kits/KitSelector";
 import { AudioSettings } from "./AudioSettings";
 import type { AudioEngine } from "../../audio/engine";
@@ -5,8 +8,10 @@ import { KitSetup } from "../setup/KitSetup";
 import type { Kit } from "../../app/kit";
 import { usePreferences } from "../../persistence/preferences";
 import { MidiDiagnostics, type MidiProps } from "./MidiDiagnostics";
-export function Settings(props: MidiProps & { kit: Kit; audio: AudioEngine }) {
-  const { labels, toggle } = usePreferences();
+export function Settings(
+  props: MidiProps & { kit: Kit; audio: AudioEngine; hits: Hits },
+) {
+  const { labels, toggle, reducedMotion, change } = usePreferences();
   return (
     <>
       <h1>Settings</h1>
@@ -19,13 +24,24 @@ export function Settings(props: MidiProps & { kit: Kit; audio: AudioEngine }) {
         />
         Show drum names in Free Play
       </label>
+      <label className="flex items-center gap-3 mt-5">
+        <input
+          className="size-7"
+          type="checkbox"
+          checked={reducedMotion}
+          onChange={(e) => change({ reducedMotion: e.target.checked })}
+        />
+        Reduce drum motion
+      </label>
       <AudioSettings audio={props.audio} />
+      <TimingPanel audio={props.audio} hits={props.hits} />
       <KitSelector audio={props.audio} />
       <KitSetup
         key={JSON.stringify(props.state.selected?.id ?? null)}
         {...props}
       />
       <MidiDiagnostics {...props} />
+      <Backup />
     </>
   );
 }

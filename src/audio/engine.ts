@@ -60,7 +60,7 @@ export class AudioEngine {
   private activation: Promise<void> | null = null;
   constructor(
     private readonly createContext: () => AudioContext = () =>
-      new AudioContext(),
+      new AudioContext({ latencyHint: "interactive" }),
   ) {}
   snapshot = () => this.status;
   watch = (listener: () => void) => {
@@ -165,7 +165,7 @@ export class AudioEngine {
         this.kitStatus({ progress: (i + 1) / entries.length });
         await Promise.resolve();
       }
-      this.kitBuffers = new Map([...this.kitBuffers, ...staged]);
+      this.kitBuffers = staged;
       this.activeKit = kit;
       this.rounds.clear();
       this.kitStatus({
@@ -230,6 +230,25 @@ export class AudioEngine {
   }
   get currentTime() {
     return this.context?.currentTime ?? 0;
+  }
+  scheduleClick(time: number, accent: boolean, volume: number) {
+    const context = this.context;
+    if (!context || context.state !== "running" || !this.master)
+      return () => {};
+    const tone = context.createOscillator();
+    const envelope = context.createGain();
+    tone.frequency.value = accent ? 1320 : 880;
+    envelope.gain.setValueAtTime(clamp(volume) * (accent ? 0.42 : 0.26), time);
+    envelope.gain.linearRampToValueAtTime(0, time + 0.045);
+    tone.connect(envelope);
+    envelope.connect(this.master);
+    tone.onended = () => {
+      tone.disconnect();
+      envelope.disconnect();
+    };
+    tone.start(time);
+    tone.stop(time + 0.05);
+    return () => tone.stop();
   }
   preview(instrument: Drum, velocity = 100) {
     return this.play({ instrument, velocity, timestamp: 0 });
@@ -324,6 +343,7 @@ export class AudioEngine {
     this.requestId++;
     this.buffers.clear();
     this.kitBuffers.clear();
+    this.rounds.clear();
     this.listeners.clear();
   }
 }

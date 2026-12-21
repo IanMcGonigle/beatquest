@@ -4,12 +4,13 @@ import { useKit } from "./kit";
 import { appUrl, routePath } from "../ui/paths";
 import {
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type MouseEvent,
 } from "react";
 import { AudioEngine } from "../audio/engine";
-import { kits } from "../drums/kits";
+import { kits, drumIds } from "../drums/kits";
 import { sounds } from "../drums/sounds";
 import { usePreferences } from "../persistence/preferences";
 import { MidiEngine } from "../midi/engine";
@@ -34,9 +35,17 @@ export function App() {
   );
   const [audio] = useState(() => new AudioEngine());
   const audioState = useSyncExternalStore(audio.watch, audio.snapshot);
-  const { masterVolume, muted, velocityCurve, selectedSoundKit } =
-    usePreferences();
+  const {
+    volumes,
+    warning,
+    reducedMotion,
+    masterVolume,
+    muted,
+    velocityCurve,
+    selectedSoundKit,
+  } = usePreferences();
   useEffect(() => {
+    if (audio.snapshot().kitId === selectedSoundKit) return;
     void audio.loadKit(
       kits.find((kit) => kit.id === selectedSoundKit) ?? kits[0]!,
     );
@@ -46,6 +55,9 @@ export function App() {
     audio.setMuted(muted);
     audio.setVelocityCurve(velocityCurve);
   }, [audio, masterVolume, muted, velocityCurve]);
+  useEffect(() => {
+    for (const drum of drumIds) audio.setInstrumentVolume(drum, volumes[drum]);
+  }, [audio, volumes]);
   const state = useSyncExternalStore(midi.watch, midi.snapshot);
   const kit = useKit(midi, state.selected?.id ?? null);
   const [hits] = useState(() => subscribers<Hit>());
@@ -64,13 +76,21 @@ export function App() {
     [kit, hits],
   );
   const [path, setPath] = useState(currentPath);
+  const mounted = useRef(false);
   useEffect(() => {
+    mounted.current = true;
     const back = () => setPath(currentPath());
     window.addEventListener("popstate", back);
     return () => {
       window.removeEventListener("popstate", back);
-      midi.dispose();
-      audio.dispose();
+      mounted.current = false;
+      // StrictMode immediately reconnects effects on the same engine instances.
+      queueMicrotask(() => {
+        if (!mounted.current) {
+          midi.dispose();
+          audio.dispose();
+        }
+      });
     };
   }, [midi, audio]);
   function navigate(event: MouseEvent) {
@@ -98,7 +118,11 @@ export function App() {
     ? pages[path as keyof typeof pages]
     : Home;
   return (
-    <div onClick={navigate}>
+    <div
+      onClick={navigate}
+      className={reducedMotion ? "reduce-motion" : undefined}
+    >
+      {warning && <p role="alert">{warning}</p>}
       <header>
         <div className="wrap flex flex-wrap items-center justify-between gap-4 py-5">
           <a href={appUrl("/")} className="brand flex items-center">

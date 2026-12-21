@@ -113,6 +113,8 @@ test("Free Play strikes, remapping and sound controls", async ({
   await expect(page.locator(".pad")).toHaveCount(12);
   if (info.project.name === "Chromebook") {
     await expect(page.locator(".studio")).toBeInViewport({ ratio: 1 });
+    await page.getByText("Full screen", { exact: true }).click();
+    await page.getByText("Exit full screen").click();
   }
   await page.getByText("Enable audio").click();
   await page.getByText("Audio ready").waitFor();
@@ -122,7 +124,7 @@ test("Free Play strikes, remapping and sound controls", async ({
   await page.getByRole("button", { name: "Kick", exact: true }).click();
   const session = page.locator(".session");
   await expect(session).toContainText("2 hits");
-  await page.getByText("Change keys").click();
+  await page.getByRole("button", { name: "Change keys" }).click();
   await page.getByRole("textbox", { name: "Snare", exact: true }).press("b");
   await expect(session).toContainText("2 hits");
   await page.getByText("Save keys").click();
@@ -140,6 +142,96 @@ test("Free Play strikes, remapping and sound controls", async ({
   await page.getByRole("button", { name: "Mute", exact: true }).click();
   await expect(page.getByText("Audio muted")).toBeVisible();
   await page.reload();
+  await page.getByText("Show keys").click();
+  await expect(
+    page.getByRole("button", { name: "Snare", exact: true }),
+  ).toContainText("B");
   await page.keyboard.press("b");
   await expect(session).toContainText("1 hit");
+});
+
+test("Free Play follows MIDI connection and unplugging", async ({ page }) => {
+  await page.addInitScript(() => {
+    const input = Object.assign(new EventTarget(), {
+      id: "usb",
+      name: "Drums",
+      state: "connected",
+      open: async () => {},
+      close: async () => {},
+    });
+    const access = Object.assign(new EventTarget(), {
+      inputs: new Map([["usb", input]]),
+    });
+    Object.defineProperty(navigator, "requestMIDIAccess", {
+      value: async () => access,
+    });
+    window.addEventListener("unplug", () => {
+      access.inputs.clear();
+      access.dispatchEvent(new Event("statechange"));
+    });
+  });
+  await page.goto("/free-play");
+  await page.getByText(/Connect kit/).click();
+  await page.getByText("Enable MIDI").click();
+  await page.getByLabel(/Available MIDI inputs/).selectOption("usb");
+  await page.getByRole("link", { name: "Free Play", exact: true }).click();
+  await expect(page.getByText(/MIDI connected/)).toBeVisible();
+  await page.evaluate(() => window.dispatchEvent(new Event("unplug")));
+  await expect(page.getByText("Kit disconnected")).toBeVisible();
+  await expect(page.getByText(/MIDI waiting/)).toBeVisible();
+  await page.reload();
+  await page.getByRole("link", { name: "Settings", exact: true }).click();
+  await expect(page.getByText("not requested")).toBeVisible();
+  await page.getByText("Enable MIDI").click();
+  await expect(page.getByText("Kit connected")).toBeVisible();
+});
+
+test("metronome and timing calibration", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Enable audio" }).click();
+  await page.getByLabel("Tempo (BPM)").fill("200");
+  await page.getByLabel("Beats per bar").fill("3");
+  await page.getByText("Start metronome").click();
+  await expect(page.locator('[aria-current="step"]')).toBeVisible();
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await page.getByText("Start calibration").click();
+  const tap = page.getByRole("button", { name: "Tap with the click" });
+  await tap.waitFor();
+  await tap.evaluate(async (button) => {
+    for (let i = 0; i < 12; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      (button as HTMLButtonElement).click();
+    }
+  });
+  await page.getByText(/Apply suggested adjustment/).click();
+  await page.getByText("Timing diagnostics").click();
+  await expect(page.getByText(/Adjusted median/)).toBeVisible();
+  const adjustment = page.getByLabel(/Timing adjustment/);
+  await adjustment.press("Home");
+  await page.reload();
+  await expect(adjustment).toHaveValue("-250");
+  await page.getByText("Reset calibration").click();
+  await expect(adjustment).toHaveValue("0");
+});
+
+test("backup, reset and restore validated preferences", async ({ page }) => {
+  await page.goto("/settings");
+  await page.getByLabel("Reduce drum motion").check();
+  await page.getByText("Instrument volumes").click();
+  await page.getByLabel(/^snare volume/).press("Home");
+  const download = page.waitForEvent("download");
+  await page.getByText("Export settings").click();
+  const file = await (await download).path();
+  page.on("dialog", (d) => d.accept());
+  await page.getByText("Reset settings", { exact: true }).click();
+  await expect(page.getByLabel("Reduce drum motion")).not.toBeChecked();
+  await page.getByLabel("Import settings").setInputFiles({
+    name: "invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  });
+  await expect(page.getByRole("alert")).toContainText("Could not apply");
+  await page.getByLabel("Import settings").setInputFiles(file);
+  await expect(page.getByLabel("Reduce drum motion")).toBeChecked();
+  await expect(page.getByLabel(/^snare volume/)).toHaveValue("0");
 });

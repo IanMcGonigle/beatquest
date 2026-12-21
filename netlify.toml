@@ -9,3 +9,8 @@ NODE_VERSION = "22.14.0"
 from = "/*"
 to = "/index.html"
 status = 200
+
+[[headers]]
+for = "/sw.js"
+[headers.values]
+Cache-Control = "no-cache"

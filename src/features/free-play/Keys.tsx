@@ -1,39 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { pads, type Instrument } from "../../drums/pads";
+import { pads } from "../../drums/pads";
 import type { Hits } from "../../input/hits";
 
-export const defaults: Record<Instrument, string> = {
-  crash: "Q",
-  openHat: "A",
-  closedHat: "S",
-  pedal: "Z",
-  snare: "F",
-  rim: "V",
-  kick: "J",
-  highTom: "R",
-  midTom: "U",
-  floorTom: "L",
-  ride: "P",
-  bell: "O",
-};
-const storageKey = "beat-quest-keys";
-function valid(keys: typeof defaults) {
-  const values = pads.map((p) => keys?.[p.id]);
-  return (
-    values.every((v) => typeof v === "string" && /^[A-Z0-9]$/.test(v)) &&
-    new Set(values).size === pads.length
-  );
-}
+import { defaults, valid } from "../../persistence/keyboard";
+import { usePreferences } from "../../persistence/preferences";
 export function useKeys(hits: Hits) {
-  const [keys, setKeys] = useState(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? "null");
-      if (valid(saved)) return saved as typeof defaults;
-    } catch {
-      /* Use defaults when storage is unavailable. */
-    }
-    return defaults;
-  });
+  const { keys, change } = usePreferences();
   useEffect(() => {
     function play(e: KeyboardEvent) {
       if (
@@ -71,12 +43,7 @@ export function useKeys(hits: Hits) {
     return () => window.removeEventListener("keydown", play);
   }, [hits, keys]);
   function save(next: typeof defaults) {
-    setKeys(next);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      /* Session only. */
-    }
+    change({ keys: next });
   }
   return { keys, save };
 }
@@ -112,6 +79,17 @@ export function KeyEditor({ keys, save }: ReturnType<typeof useKeys>) {
                 <input
                   aria-label={p.name}
                   maxLength={1}
+                  onKeyDown={(e) => {
+                    if (
+                      !e.ctrlKey &&
+                      !e.metaKey &&
+                      !e.altKey &&
+                      /^[a-z0-9]$/i.test(e.key)
+                    ) {
+                      e.preventDefault();
+                      setDraft({ ...draft, [p.id]: e.key.toUpperCase() });
+                    }
+                  }}
                   value={draft[p.id]}
                   onFocus={(e) => e.target.select()}
                   onChange={(e) =>

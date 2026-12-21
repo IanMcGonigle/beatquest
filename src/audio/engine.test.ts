@@ -155,3 +155,17 @@ describe("audio engine", () => {
     }
   });
 });
+it("reports an unavailable audio device without preventing a retry", async () => {
+  const { context } = setup();
+  const factory = vi
+    .fn(() => context as unknown as AudioContext)
+    .mockImplementationOnce(() => {
+      throw Error("no device");
+    });
+  const audio = new AudioEngine(factory);
+  await audio.activate();
+  expect(audio.snapshot().state).toBe("error");
+  await audio.activate();
+  expect(audio.snapshot().state).toBe("running");
+  audio.dispose();
+});

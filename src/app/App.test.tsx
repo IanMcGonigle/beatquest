@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { vi } from "vitest";
 import { AudioEngine } from "../audio/engine";
 import { defaults } from "../drums/mapping";
@@ -140,5 +141,26 @@ it("plays only mapped hits using the selected kit's saved notes", async () => {
     play.mockRestore();
     localStorage.removeItem('beat-quest-kit:"custom"');
     Reflect.deleteProperty(navigator, "requestMIDIAccess");
+  }
+});
+
+it("keeps engines usable across StrictMode effect replay and disposes on unmount", async () => {
+  history.replaceState(null, "", "/free-play");
+  const dispose = vi.spyOn(AudioEngine.prototype, "dispose");
+  try {
+    const view = render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(dispose).not.toHaveBeenCalled();
+    view.unmount();
+    await Promise.resolve();
+    expect(dispose).toHaveBeenCalledOnce();
+  } finally {
+    dispose.mockRestore();
   }
 });
