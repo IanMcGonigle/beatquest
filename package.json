@@ -1,0 +1,40 @@
+{
+  "name": "beat-quest",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "npm run build && playwright test",
+    "build:pages": "npm run build -- --base=/beatquest/ && node scripts/pages.mjs"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "zustand": "5.1.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@testing-library/react": "13.4.0",
+    "@types/node": "22.20.8",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.7.0",
+    "eslint": "9.39.5",
+    "jsdom": "25.0.1",
+    "postcss": "8.4.47",
+    "prettier": "3.10.3",
+    "tailwindcss": "3.4.14",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vite": "6.4.6",
+    "vitest": "3.2.7"
+  }
+}

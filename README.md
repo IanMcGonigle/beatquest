@@ -29,4 +29,11 @@ Use Node 22.14 or a newer 22.x release and npm.
 Netlify reads [netlify.toml](netlify.toml) from the repository root. After deploying, refresh /free-play and /settings directly to verify the SPA rewrite.
 
 See the [architecture](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), [decisions](docs/DECISIONS.md) and [contributor guidance](AGENTS.md).
+
 # beatquest
+
+## GitHub Pages
+
+Choose **GitHub Actions** under repository Settings → Pages → Build and deployment. Push to main or run the Pages workflow manually. The site URL is [Beat Quest](https://ianmcgonigle.github.io/beatquest/).
+
+Run `npm run build:pages` to build with the /beatquest/ prefix. The Pages build creates directory indexes for Free Play and Settings so direct visits work. Add new routes to scripts/pages.mjs. Netlify and local development keep the root base path.

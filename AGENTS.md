@@ -1,0 +1,7 @@
+# Working on Beat Quest
+
+Read docs/ARCHITECTURE.md before changing boundaries. Keep TypeScript strict. Keep MIDI and audio independent of React, Zustand and each other. Connect them in src/app only when engine work begins.
+
+Use npm and commit package-lock.json with dependency changes. Keep components accessible by keyboard and touch. Use clear language, visible focus and text alongside status colours. Keep the shell usable without hardware.
+
+Add behaviour tests beside features and browser flows in e2e. Run npm run format:check, npm run lint, npm run typecheck, npm test and npm run test:e2e before handing off. The last command builds production assets. Record hardware or browser checks that could not run.

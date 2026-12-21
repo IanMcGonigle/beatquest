@@ -1,0 +1,7 @@
+node_modules
+dist
+playwright-report
+test-results
+.netlify
+.DS_Store
+package-lock.json
