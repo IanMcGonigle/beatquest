@@ -308,3 +308,22 @@ test("learn, assess, continue and check progress", async ({ page }) => {
   await page.getByText("Parent dashboard").click();
   await expect(page.getByText(/1 of 48/)).toBeVisible();
 });
+
+test("Play repeats the pattern after one count-in until stopped", async ({
+  page,
+}) => {
+  await page.goto("/play");
+  await page.getByText("Big steps").click();
+  const repeat = page.getByLabel("Repeat until I press Stop");
+  await expect(repeat).toBeChecked();
+  await expect(page.getByLabel("Guide drums")).toBeChecked();
+  await page.getByLabel(/Tempo/).fill("180");
+  await page.getByText("Start Practice").click();
+  await expect(page.locator(".count")).toContainText("Round 2", {
+    timeout: 7000,
+  });
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await repeat.uncheck();
+  await page.getByText("Start Practice").click();
+  await expect(page.getByText(/You finished!/)).toBeVisible();
+});

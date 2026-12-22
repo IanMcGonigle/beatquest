@@ -48,7 +48,15 @@ export function Play({ kit }: { kit: Kit }) {
     [drum, setDrum] = useState(""),
     [tempo, setTempo] = useState("");
   if (choice)
-    return <Game kit={kit} chart={choice} back={() => choose(undefined)} />;
+    return (
+      <Game
+        guided
+        repeatByDefault
+        kit={kit}
+        chart={choice}
+        back={() => choose(undefined)}
+      />
+    );
   return (
     <section className="studio">
       <h1>Play a Rhythm</h1>
@@ -119,6 +127,7 @@ export function Game({
   finish,
   band,
   guided = false,
+  repeatByDefault = false,
   quiet = false,
 }: {
   kit: Kit;
@@ -128,6 +137,7 @@ export function Game({
   finish?: (r: Result, bpm: number, level: Chart["level"]) => void;
   band?: string;
   guided?: boolean;
+  repeatByDefault?: boolean;
   quiet?: boolean;
 }) {
   const [mode, setMode] = useState<Mode>(initial),
@@ -136,7 +146,7 @@ export function Game({
     [speed, setSpeed] = useState(() => (reduced() ? 4 : 2)),
     [click, setClick] = useState(!quiet),
     [guide, setGuide] = useState(guided),
-    [loop, setLoop] = useState(false),
+    [loop, setLoop] = useState(repeatByDefault),
     [simple, setSimple] = useState(() => !!reduced()),
     [bar, setBar] = useState(""),
     [all, setAll] = useState(false);
@@ -314,15 +324,9 @@ export function Game({
             </label>
             {practice && (
               <label>
-                Repeat part{" "}
-                <select
-                  value={bar}
-                  onChange={(e) => {
-                    setBar(e.target.value);
-                    setLoop(true);
-                  }}
-                >
-                  <option value="">Whole</option>
+                Pattern section{" "}
+                <select value={bar} onChange={(e) => setBar(e.target.value)}>
+                  <option value="">Whole pattern</option>
                   {Array.from({ length: chart.bars }, (_, i) => (
                     <option key={i} value={i + "-" + (i + 1)}>
                       Bar {i + 1}
@@ -352,11 +356,9 @@ export function Game({
                 ["Simple notes", simple, setSimple],
                 ["All lanes", all, setAll],
                 ["Guide drums", guide, setGuide],
-                ["Loop", loop, setLoop],
               ] as const
             ).map(([name, value, set], i) =>
-              (i === 3 && mode !== "Practice") ||
-              (i === 4 && !practice) ? null : (
+              i === 3 && mode !== "Practice" ? null : (
                 <label key={name}>
                   <input
                     type="checkbox"
@@ -398,6 +400,16 @@ export function Game({
               .map((p, i) => keys[i]!.toUpperCase() + " = " + p.name)
               .join(" · ")}
           </p>
+          {practice && (
+            <label className="tools cursor-pointer">
+              <input
+                type="checkbox"
+                checked={loop}
+                onChange={(e) => setLoop(e.target.checked)}
+              />
+              Repeat until I press Stop
+            </label>
+          )}
           <button
             className="go"
             disabled={!song.notes.length}
@@ -555,7 +567,10 @@ function Highway({
       counter.current!.textContent =
         pos < 0
           ? "Ready · " + Math.ceil(-pos / ppq)
-          : "Bar " +
+          : (t.loop
+              ? "Round " + (Math.floor(t.elapsed / t.size) + 1) + " · "
+              : "") +
+            "Bar " +
             Math.min(t.chart.bars, t.bar) +
             " · Beat " +
             t.beat +
