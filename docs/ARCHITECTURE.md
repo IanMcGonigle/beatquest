@@ -7,7 +7,7 @@ The React entry point mounts the shared shell. The app handles internal links wi
 | app                                | Navigation, status display and MIDI lifecycle and engine wiring  |
 | ui                                 | Shared presentational elements                                   |
 | features/home, free-play, settings | Screen components and interaction                                |
-| features/gameplay                  | Reserved for lesson timing, challenges and scoring               |
+| features/gameplay                  | Play controls, results and Canvas highway                        |
 | drums                              | Instrument registry, versioned kit schema and pure MIDI mapper   |
 | persistence                        | Zustand preferences and validated per-input maps in localStorage |
 | midi                               | Standalone Web MIDI adapter and message parser                   |
@@ -46,3 +46,13 @@ Calibration ignores two count-in clicks and captures the first mapped hit or tap
 Version 1 of beat-quest-preferences contains the selected MIDI ID, sound kit, audio controls, comparison adjustment, display preferences and keyboard map. The loader migrates the original Zustand version 0 record and separate beat-quest-keys entry. Invalid preferences fall back to defaults with a warning. The JSON backup combines these values with the versioned profiles. Restore validates the full set first, saves previous values for rollback and touches only Beat Quest keys. Browser storage failures can still prevent writes. Reset and restore reload the app.
 
 All current configuration is small enough for localStorage. There are no user recordings or binary sample libraries requiring IndexedDB. The production build hashes the worker template and bundled files. Cache Storage holds the app shell and synthesizer under a scope-specific revision. Only listed files and known same-origin navigations are handled. An installed update waits until accepted or old clients close. Activation removes only older caches in the same Beat Quest scope.
+
+## Music and playback
+
+src/music owns [charts](MUSICAL-DATA-MODEL.md), the rhythm library, Transport and Judge. src/app/sound.tsx subscribes to the existing mapped kit and keyboard. src/app/playback.ts creates one transport for the mounted player and cancels scheduled nodes on unmount, restart or stop. A hidden document, disconnected port or suspended context pauses transport. The live input voice is independent. See [timing](TIMING-AND-SCORING.md).
+
+## Features and storage
+
+/play selects charts or runs Game. /sequencer runs an immutable snapshot editor with undo history and one recording take. It suspends editor input while Game is mounted. Entries use bq-pattern: plus a UUID. bq-best: keys include chart and timing level. Input offset uses the shared adjustmentMs preference.
+
+/learn, /practice, /continue and /parents share School. content.ts contains authoring rows. progress.ts expands them into lessons, substitutes missing instruments and validates progress records. The runner passes the chart to Game and saves only assessments to bq-school-v1. All content is local.

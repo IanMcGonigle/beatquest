@@ -20,6 +20,7 @@ export interface AudioSnapshot {
   kitError: string | null;
 }
 type Voice = {
+  group?: symbol;
   source: AudioBufferSourceNode;
   gain: GainNode;
   instrument: Drum;
@@ -256,7 +257,25 @@ export class AudioEngine {
   play(event: InstrumentEvent) {
     return this.schedule(event, this.currentTime);
   }
-  schedule(event: InstrumentEvent, time: number): boolean {
+  cancelGroup(group: symbol) {
+    for (const voice of [...this.voices])
+      if (voice.group === group) this.stopVoice(voice);
+  }
+  scheduleTone(hz: number, level: number, time: number) {
+    const c = this.context;
+    if (!c || !this.master) return () => {};
+    const osc = c.createOscillator(),
+      gain = c.createGain();
+    osc.frequency.value = hz;
+    gain.gain.setValueAtTime(0, time);
+    gain.gain.linearRampToValueAtTime(level, time + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.48);
+    osc.connect(gain).connect(this.master);
+    osc.start(time);
+    osc.stop(time + 0.5);
+    return () => osc.stop();
+  }
+  schedule(event: InstrumentEvent, time: number, group?: symbol): boolean {
     const c = this.context,
       instrument = this.resolveInstrument(event.instrument),
       layer =
@@ -307,6 +326,7 @@ export class AudioEngine {
     source.connect(gain);
     gain.connect(this.master);
     const voice = {
+      group,
       source,
       gain,
       instrument: event.instrument,

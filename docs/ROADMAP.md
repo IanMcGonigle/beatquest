@@ -1,8 +1,10 @@
 # Roadmap
 
-1. **Phase 1 · Implemented, pending hardware acceptance.** The shell, MIDI setup, three sound kits, Free Play, metronome, calibration, local backups and offline app have automated coverage. Verify real USB reconnection, latency, sustained playback, installation and hosted routing using the [Phase 1 report](PHASE-1-REPORT.md).
-2. **Lessons and challenges.** Start with steady single hits, then introduce patterns, a scrolling beat guide and encouraging timing feedback.
-3. **Virtual kits and sequencer.** Three virtual sound kits are available; future work can add loops and locally saved patterns.
-4. **Play Along.** Synchronize song playback, guided drum parts and repeatable practice sections.
+1. MIDI, local mapping, sound kits, calibration, backup, offline support and Free Play shipped.
+2. Rhythm Play with 20 exercises and synthesized sound implemented. Device verification pending.
+3. Sequencer and recording implemented. Verify overdub on hardware.
+4. Drum School has eight worlds and a local parent dashboard. Instructor and family review pending.
 
-Later phases are proposed sequencing. Learn and Play Along stay labelled as coming soon until usable.
+Play Along stays for later.
+
+Before Phase 5, verify MIDI latency, real audio, layout, speech and offline installation with the family. Ask a drum instructor to review the exercises and difficulty recommendations. Favor optional creative rewards over pressure to play daily.

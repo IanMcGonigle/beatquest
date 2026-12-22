@@ -73,3 +73,13 @@ it("loads isolated device profiles with a user default and safe format fallback"
     expect(loadKit("a")).toEqual(defaults());
   }
 });
+it("keeps a sparse Phase 1 USB profile unchanged", () => {
+  const key = 'beat-quest-kit:"usb-A"';
+  const raw =
+    '{"version":1,"notes":{"crash":[],"closedHat":[42],"ride":[],"highTom":[],"midTom":[],"floorTom":[],"snare":[38,40],"kick":[70,71],"rim":[],"openHat":[],"pedal":[],"bell":[]}}';
+  localStorage.setItem(key, raw);
+  const map = createMapper(loadKit("usb-A"));
+  expect(map(message(71))).toMatchObject({ instrument: "kick" });
+  expect(map(message(46))).toBeNull();
+  expect(localStorage.getItem(key)).toBe(raw);
+});

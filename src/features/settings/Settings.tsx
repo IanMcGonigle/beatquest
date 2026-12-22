@@ -1,3 +1,4 @@
+import { appUrl } from "../../ui/paths";
 import { Backup } from "./Backup";
 import type { Hits } from "../../input/hits";
 import { TimingPanel } from "./TimingPanel";
@@ -15,6 +16,9 @@ export function Settings(
   return (
     <>
       <h1>Settings</h1>
+      <a className="cta" href={appUrl("/parents")}>
+        Parent dashboard
+      </a>
       <label className="card mt-8 cursor-pointer">
         <input
           type="checkbox"

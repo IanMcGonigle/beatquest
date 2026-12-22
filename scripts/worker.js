@@ -5,9 +5,22 @@ const cacheName = prefix + "__REVISION__";
 const files = new Set(__FILES__.map((file) => new URL(file, base).href));
 const shell = new URL("index.html", base).href;
 const routes = new Set(
-  ["", "index.html", "free-play", "free-play/", "settings", "settings/"].map(
-    (path) => new URL(path, base).pathname,
-  ),
+  [
+    "",
+    "index.html",
+    ...[
+      "play",
+      "sequencer",
+      "learn",
+      "continue",
+      "practice",
+      "parents",
+    ].flatMap((p) => [p, p + "/"]),
+    "free-play",
+    "free-play/",
+    "settings",
+    "settings/",
+  ].map((path) => new URL(path, base).pathname),
 );
 self.addEventListener("install", (event) => {
   event.waitUntil(

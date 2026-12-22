@@ -302,3 +302,170 @@ h3 {
 .setup button:enabled:hover {
   filter: brightness(1.15);
 }
+
+.studio {
+  background: #101535;
+  padding: clamp(10px, 2vw, 24px);
+  border-radius: 24px;
+  overflow: auto;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.studio :is(button, a, input:not([type="checkbox"]), select, textarea) {
+  padding: 9px 13px;
+  background: #2c345f;
+  border: 1px solid #606b99;
+  border-radius: 14px;
+  min-height: 46px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.studio :is(button, a):hover {
+  border-color: white;
+}
+.studio button:disabled {
+  opacity: 0.55;
+}
+.studio input[type="number"] {
+  width: 100px;
+}
+.studio input {
+  vertical-align: middle;
+  accent-color: #4af2ce;
+}
+.studio input[type="checkbox"] {
+  width: 23px;
+  height: 23px;
+}
+.studio .go {
+  background: #4af2ce;
+  color: #101535;
+  margin: 10px 0;
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 14px;
+  margin: 16px 0;
+}
+.studio .tile {
+  text-align: left;
+  padding: 18px;
+  background: linear-gradient(130deg, #282f61, #231e49);
+  border-top: 5px solid #ae91ff;
+}
+.studio h3,
+.count {
+  color: #ffe255;
+  font-size: 24px;
+}
+.road {
+  width: 100%;
+  height: 48vh;
+  display: block;
+  background: linear-gradient(#131733, #292552);
+}
+.count {
+  text-align: center;
+}
+.flash {
+  box-shadow: inset 0 0 0 6px white;
+  filter: brightness(1.3);
+}
+.studio :focus-visible {
+  outline: 4px solid #ffe255;
+  outline-offset: 2px;
+}
+nav > * {
+  padding: 10px 12px;
+}
+.studio button[aria-pressed="true"] {
+  background: #513aa0;
+  border-color: #ffe255;
+}
+.machine {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+.machine th:first-child {
+  position: sticky;
+  left: 0;
+  background: #101535;
+  z-index: 1;
+}
+.machine td button {
+  width: 100%;
+  min-width: 45px;
+}
+.studio fieldset {
+  min-width: 0;
+}
+.lesson {
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+}
+.lesson p {
+  font-size: 16px;
+  color: #d4dcff;
+}
+.diagram {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  align-items: center;
+}
+.pendulum {
+  display: inline-block;
+  transition: transform 0.35s;
+  transform-origin: bottom;
+}
+progress {
+  accent-color: #4af2ce;
+  max-width: 75%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pendulum {
+    transition: none;
+    transform: none !important;
+  }
+}
+.studio:fullscreen {
+  border-radius: 0;
+}
+.studio:fullscreen .road {
+  height: 64vh;
+}
+.road + div button,
+.machine td button,
+.pad {
+  touch-action: manipulation;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pad,
+  .pad.lit,
+  .pad:active {
+    transition: none;
+    transform: none;
+  }
+}
+@media (max-width: 767px) {
+  nav > * {
+    padding: 8px 5px;
+  }
+  .studio .tools > * {
+    max-width: 100%;
+  }
+  .studio h1 {
+    font-size: 39px;
+  }
+  .machine th:first-child button {
+    max-width: 112px;
+    padding: 7px;
+  }
+}

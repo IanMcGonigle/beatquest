@@ -22,7 +22,8 @@ it.each(["/", "/free-play", "/settings"])(
     const status = screen.getByRole("status");
     expect(status.textContent).toContain("Kit disconnected");
     expect(status.textContent).toContain("Audio off");
-    for (const name of [/Learn/, /Play Along/])
+    expect(screen.getByRole("link", { name: "Learn" })).toBeTruthy();
+    for (const name of [/Play Along/])
       expect(
         screen.getByRole("button", { name }).hasAttribute("disabled"),
       ).toBe(true);

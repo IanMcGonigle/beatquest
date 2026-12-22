@@ -235,3 +235,76 @@ test("backup, reset and restore validated preferences", async ({ page }) => {
   await expect(page.getByLabel("Reduce drum motion")).toBeChecked();
   await expect(page.getByLabel(/^snare volume/)).toHaveValue("0");
 });
+
+test("keyboard challenge saves a result", async ({ page }) => {
+  await page.goto("/play");
+  await page.getByText("Big steps").click();
+  await page.getByLabel("Mode", { exact: true }).selectOption("Challenge");
+  await page.getByLabel(/Tempo/).fill("180");
+  await page.getByText("Start Challenge").click();
+  await page.waitForFunction(() =>
+    document.querySelector(".count")?.textContent?.includes("Bar 1 · Beat 1"),
+  );
+  await page.keyboard.press("a");
+  await expect(page.getByText(/You finished/)).toBeVisible();
+  await expect(page.getByText(/points/)).not.toContainText("0 hits");
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Big steps/ })).toContainText(
+    "Best",
+  );
+});
+test("edit, loop, reload and play a saved beat", async ({ page }) => {
+  await page.goto("/sequencer");
+  const click = (name: string) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("Kick step 1");
+  await click("Play beat");
+  await page.getByText(/Playing · Bar/).waitFor();
+  await click("Stop");
+  await click("Save pattern");
+  await page.reload();
+  await click("Open My beat");
+  await click("Play as a Game");
+  await click("Start Practice");
+  await page.getByText(/Ready ·/).waitFor();
+  await click("Stop");
+  await click("← Back");
+  await expect(
+    page.getByRole("button", { name: "Kick step 1", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+test("learn, assess, continue and check progress", async ({ page }) => {
+  test.setTimeout(60000);
+  await page.goto("/");
+  await page.getByText(/Continue Learning/).click();
+  await page.getByLabel(/Tempo/).fill("120");
+  await page.getByText("Find my drum").click();
+  await page.getByRole("button", { name: "Kick", exact: true }).click();
+  for (const mode of [
+    "Watch and listen",
+    "Practice",
+    "Practice",
+    "Challenge",
+  ]) {
+    await page
+      .getByRole("button", { name: "Start " + mode, exact: true })
+      .click();
+    await page.getByText(/Ready ·/).waitFor();
+    for (const beat of [1, 3]) {
+      await page.waitForFunction(
+        (n) =>
+          document
+            .querySelector(".count")
+            ?.textContent?.includes("Bar 1 · Beat " + n),
+        beat,
+      );
+      if (mode !== "Watch and listen") await page.keyboard.press("a");
+    }
+  }
+  await expect(page.getByText("Lesson complete!")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Find the snare", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByText("Parent dashboard").click();
+  await expect(page.getByText(/1 of 48/)).toBeVisible();
+});

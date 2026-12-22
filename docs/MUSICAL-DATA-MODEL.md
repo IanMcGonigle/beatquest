@@ -1,0 +1,3 @@
+# Musical data
+
+src/music/chart.ts defines version 1 JSON. One quarter is 480 ticks. Bars start at zero internally. A chart has 1–16 bars of 2–7 quarter beats, 40–200 BPM and grid steps per beat of 1, 2, 3 or 4. Count is in bars. Sections use bar starts and loop end is exclusive. Constant tempo per chart. A note uses an integer absolute tick, logical pad ID, velocity 1–127 and optional accent, hand, limb and original raw tick. Different drums may share a tick. Validation rejects duplicate drum/tick pairs. Version 0 receives a count bar and default eighth grid on read. Kit versions are independent.

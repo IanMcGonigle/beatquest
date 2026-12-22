@@ -1,12 +1,14 @@
 import { pads, type Instrument } from "../../drums/pads";
 
-export function KitPicture({ active }: { active: Instrument }) {
+export function KitPicture({ active }: { active: Instrument | Instrument[] }) {
+  const targets = Array.isArray(active) ? active : [active];
   return (
     <svg
       viewBox="0 0 600 400"
       role="img"
       aria-label={
-        pads.find((p) => p.id === active)?.name + " highlighted on the kit"
+        targets.map((id) => pads.find((p) => p.id === id)?.name).join(" and ") +
+        " highlighted on the kit"
       }
       className="w-full max-w-lg mx-auto"
     >
@@ -18,9 +20,9 @@ export function KitPicture({ active }: { active: Instrument }) {
         <g
           key={id}
           transform={"translate(" + x + " " + y + ")"}
-          opacity={active === id ? 1 : 0.35}
-          stroke={active === id ? "white" : color}
-          strokeWidth={active === id ? 6 : 3}
+          opacity={targets.includes(id) ? 1 : 0.35}
+          stroke={targets.includes(id) ? "white" : color}
+          strokeWidth={targets.includes(id) ? 6 : 3}
           fill={color}
         >
           <title>{name}</title>

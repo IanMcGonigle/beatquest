@@ -1,0 +1,1 @@
+Sequencer shares chart, transport and Game. Local storage holds one validated JSON entry per beat. Reversible edits use 50 snapshots. Format, lint, types, 24 tests and production build passed. Chrome launch blocked. Verify MIDI recording and touch on hardware. Quantization collisions merge, recoverable with Undo.

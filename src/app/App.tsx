@@ -1,3 +1,7 @@
+import { bindAudio } from "../audio/synth";
+import { School } from "../features/school/School";
+import { Sequencer } from "../features/sequencer/Sequencer";
+import { Play } from "../features/gameplay/Play";
 import { subscribers } from "../input/events";
 import type { Hit } from "../input/hits";
 import { useKit } from "./kit";
@@ -18,11 +22,23 @@ import { Icon } from "../ui/Icon";
 import { Home } from "../features/home/Home";
 import { FreePlay } from "../features/free-play/FreePlay";
 import { Settings } from "../features/settings/Settings";
-const pages = { "/": Home, "/free-play": FreePlay, "/settings": Settings };
+const pages = {
+  "/learn": School,
+  "/practice": School,
+  "/continue": School,
+  "/parents": School,
+  "/sequencer": Sequencer,
+  "/play": Play,
+  "/": Home,
+  "/free-play": FreePlay,
+  "/settings": Settings,
+};
 const links = [
   ["Home", "/"],
   ["Free Play", "/free-play"],
-  ["Learn", null],
+  ["Sequencer", "/sequencer"],
+  ["Play", "/play"],
+  ["Learn", "/learn"],
   ["Play Along", null],
   ["Settings", "/settings"],
 ] as const;
@@ -59,14 +75,24 @@ export function App() {
     for (const drum of drumIds) audio.setInstrumentVolume(drum, volumes[drum]);
   }, [audio, volumes]);
   const state = useSyncExternalStore(midi.watch, midi.snapshot);
+  useEffect(() => {
+    if (state.connection === "waiting" || state.connection === "failed")
+      window.dispatchEvent(new Event("kitlost"));
+  }, [state.connection]);
+  useEffect(
+    () => bindAudio(audio, () => -usePreferences.getState().adjustmentMs),
+    [audio],
+  );
   const kit = useKit(midi, state.selected?.id ?? null);
+  const [path, setPath] = useState(currentPath);
   const [hits] = useState(() => subscribers<Hit>());
   useEffect(
     () =>
       hits.subscribe(({ instrument, velocity, timestamp }) => {
-        audio.play({ instrument: sounds[instrument], velocity, timestamp });
+        if (["/", "/free-play", "/settings"].includes(path))
+          audio.play({ instrument: sounds[instrument], velocity, timestamp });
       }),
-    [audio, hits],
+    [audio, hits, path],
   );
   useEffect(
     () =>
@@ -75,7 +101,7 @@ export function App() {
       }),
     [kit, hits],
   );
-  const [path, setPath] = useState(currentPath);
+
   const mounted = useRef(false);
   useEffect(() => {
     mounted.current = true;
@@ -169,7 +195,14 @@ export function App() {
           )}
         </nav>
         <main>
-          <Page hits={hits} kit={kit} midi={midi} state={state} audio={audio} />
+          <Page
+            key={path}
+            hits={hits}
+            kit={kit}
+            midi={midi}
+            state={state}
+            audio={audio}
+          />
         </main>
       </div>
     </div>

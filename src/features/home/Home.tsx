@@ -1,3 +1,4 @@
+import { Continue } from "../school/School";
 import { appUrl } from "../../ui/paths";
 import { Icon } from "../../ui/Icon";
 export function Home() {
@@ -20,6 +21,7 @@ export function Home() {
           alt="A smiling purple octopus playing a turquoise drum kit"
         />
       </section>
+      <Continue />
       <h2>Choose your adventure</h2>
       <div className="grid md:grid-cols-3 gap-5">
         {(["Free Play", "Learn", "Play Along"] as const).map((name, i) => {
@@ -40,11 +42,15 @@ export function Home() {
                   }
                 </p>
               </div>
-              {i === 0 ? <Icon name="arrow" /> : <small>Coming soon</small>}
+              {i < 2 ? <Icon name="arrow" /> : <small>Coming soon</small>}
             </>
           );
-          return i === 0 ? (
-            <a key={name} href={appUrl("/free-play")} className="card">
+          return i < 2 ? (
+            <a
+              key={name}
+              href={appUrl(i === 0 ? "/free-play" : "/learn")}
+              className="card"
+            >
               {content}
             </a>
           ) : (
